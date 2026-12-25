@@ -59,6 +59,30 @@ This is a rebuild, not a migration: the endpoint becomes a VIP and the roles cha
 to three. `topf reset` first, then apply. If an install fails on a disk that already holds a Talos install,
 either reset the node or set `wipe: true` in `all/00-installation.yml`.
 
+### Adding patches on Talos 1.14+
+
+Talos 1.14 moved most settings out of the monolithic `v1alpha1` document into dedicated configuration
+documents, and rejects a config that sets the same thing both ways with
+`... is already set in v1alpha1 config`. Use the document form:
+
+| Legacy field | Use instead |
+|---|---|
+| `.machine.install` | `UnattendedInstallConfig` |
+| `.machine.network.hostname` | `HostnameConfig` |
+| `.machine.network.interfaces[].vip` | `Layer2VIPConfig` |
+| `.machine.nodeAnnotations` | `KubeNodeConfig.annotations` |
+| `.cluster.allowSchedulingOnControlPlanes` | no document exists - delete the control-plane taint with `KubeNodeConfig.taints` |
+
+To remove something, use `$patch: delete`. It has to be per key: merging an empty map removes nothing.
+
+```yaml
+apiVersion: v1alpha1
+kind: KubeNodeConfig
+taints:
+  node-role.kubernetes.io/control-plane:
+    $patch: delete
+```
+
 ## Verifying after apply
 
 ```
@@ -67,6 +91,7 @@ talosctl -n 192.168.88.123 get addresses      # VIP up on one control plane
 talosctl -n 192.168.88.123 read /proc/modules # iscsi_tcp present
 talosctl -n 192.168.88.123 get members        # three etcd members
 talosctl -n 192.168.88.123 health
+kubectl get nodes -o wide                     # no control-plane taint, all Ready
 ```
 
 `talosctl -n <ip> get` lists every resource a node exposes - check the extension and volume resources
