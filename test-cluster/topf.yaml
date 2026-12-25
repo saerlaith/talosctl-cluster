@@ -1,7 +1,19 @@
 clusterName: test-cluster
-clusterEndpoint: https://192.168.88.123:6443
+# Layer2 VIP shared by the control-plane nodes (control-plane/01-vip.yaml.tpl).
+# The DNS override talos.saerlaith.eu -> 192.168.88.122 must exist before bootstrap.
+clusterEndpoint: https://talos.saerlaith.eu:6443
 kubernetesVersion: 1.38.0
 talosVersion: 1.15.0
+schematicId: "@schematic.yaml"
+
+# values used by the patches in all/ and control-plane/
+data:
+  vip: 192.168.88.122
+  vipDns: talos.saerlaith.eu
+  # NIC that carries the VIP - confirm on a running node before applying
+  vipLink: enp1s0
+  # second VirtIO disk added to each VM, provisioned for Longhorn
+  longhornDevice: /dev/vdb
 
 nodes:
   - host: node1
@@ -9,7 +21,7 @@ nodes:
     role: control-plane
   - host: node2
     ip: 192.168.88.121
-    role: worker
+    role: control-plane
   - host: node3
     ip: 192.168.88.120
-    role: worker
+    role: control-plane

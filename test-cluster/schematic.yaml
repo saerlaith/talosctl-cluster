@@ -1,0 +1,15 @@
+# System extensions baked into the installer image, referenced from topf.yaml
+# as schematicId: "@schematic.yaml".
+#
+# Register with the image factory before the first apply:
+#   topf schematic-ids --submit-to-factory
+customization:
+  systemExtensions:
+    officialExtensions:
+      # Longhorn requires iSCSI on every node that can host a replica
+      - siderolabs/iscsi-tools
+      - siderolabs/util-linux-tools
+      # Intel GPU (i915). In the image now, but no node is configured for a
+      # passed-through GPU yet - see the README.
+      - siderolabs/i915
+      - siderolabs/intel-ucode
