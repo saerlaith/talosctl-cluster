@@ -1,0 +1,15 @@
+clusterName: test-cluster
+clusterEndpoint: https://192.168.88.123:6443
+kubernetesVersion: 1.38.0
+talosVersion: 1.15.0
+
+nodes:
+  - host: node1
+    ip: 192.168.88.123
+    role: control-plane
+  - host: node2
+    ip: 192.168.88.121
+    role: worker
+  - host: node3
+    ip: 192.168.88.120
+    role: worker
