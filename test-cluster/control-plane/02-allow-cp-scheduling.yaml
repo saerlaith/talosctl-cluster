@@ -1,0 +1,3 @@
+# Three control planes and no workers: the control planes have to run workloads.
+cluster:
+  allowSchedulingOnControlPlanes: true
