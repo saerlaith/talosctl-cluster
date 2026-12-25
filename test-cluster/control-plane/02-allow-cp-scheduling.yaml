@@ -1,3 +1,14 @@
-# Three control planes and no workers: the control planes have to run workloads.
-cluster:
-  allowSchedulingOnControlPlanes: true
+# Three control planes and no workers, so the control planes have to run workloads.
+#
+# In Talos 1.14+ the monolithic .cluster.allowSchedulingOnControlPlanes field has no
+# configuration-document equivalent, and setting it there fails with
+# ".cluster.allowSchedulingOnControlPlanes is already set in v1alpha1 config".
+#
+# The supported route to the same end state is to remove the taint that the field
+# controls. The delete has to be per key: merging an empty taints map removes
+# nothing and the taint survives, so the node still refuses workloads.
+apiVersion: v1alpha1
+kind: KubeNodeConfig
+taints:
+  node-role.kubernetes.io/control-plane:
+    $patch: delete
